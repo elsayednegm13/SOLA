@@ -1,0 +1,112 @@
+name: sola-local-infra
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sola-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sola}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sola_local_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-sola_db}
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - sola_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sola} -d ${POSTGRES_DB:-sola_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - sola-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: sola-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS_PASSWORD:-sola_redis_dev_pw}"
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - sola_redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-sola_redis_dev_pw} ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - sola-net
+
+  minio:
+    # Note: Official minio/minio & minio/mc repos were removed from Docker Hub; using maintained drop-in mirror pgsty/minio
+    image: pgsty/minio:latest
+    container_name: sola-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-sola_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-sola_minio_dev_pw_123}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - sola_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - sola-net
+
+  minio-init:
+    image: pgsty/mc:latest
+    container_name: sola-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-sola_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-sola_minio_dev_pw_123}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+
+        # 1. Server-blurred public avatars/thumbnails ONLY (never store original clear photos here)
+        mc mb --ignore-existing local/sola-public-blurred
+        mc anonymous set download local/sola-public-blurred
+
+        # 2. Private original photos & voice bios (strictly private — short-lived signed URLs only)
+        mc mb --ignore-existing local/sola-private-media
+        mc anonymous set none local/sola-private-media
+
+        # 3. Encrypted KYC documents & live selfies (strictly private — purged within 72h of review)
+        mc mb --ignore-existing local/sola-kyc-encrypted
+        mc anonymous set none local/sola-kyc-encrypted
+
+        echo "Sola MinIO buckets initialized successfully:"
+        mc ls local
+    restart: "no"
+    networks:
+      - sola-net
+
+volumes:
+  sola_pgdata:
+  sola_redis_data:
+  sola_minio_data:
+
+networks:
+  sola-net:
+    driver: bridge

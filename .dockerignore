@@ -1,0 +1,27 @@
+# Docker Build Context Ignore Rules
+.git
+.gitignore
+.vscode
+.local-pids
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+.expo
+**/.expo
+out
+build
+coverage
+pgdata
+minio_data
+redis_data
+*.log
+npm-debug.*
+.env
+.env.*
+**/.env
+**/.env.*
+docs/reference/*.pdf
+apps/mobile

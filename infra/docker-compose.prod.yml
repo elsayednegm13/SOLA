@@ -1,0 +1,195 @@
+name: sola-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sola-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sola}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-sola_db}
+    # SECURITY: Never expose PostgreSQL port to public internet — internal network only
+    volumes:
+      - sola_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sola} -d ${POSTGRES_DB:-sola_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - sola-prod-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: sola-prod-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
+    # SECURITY: Never expose Redis port to public internet — internal network only
+    volumes:
+      - sola_prod_redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - sola-prod-net
+
+  minio:
+    # Optional self-hosted S3 storage. Enable with:
+    #   docker compose -f infra/docker-compose.prod.yml --profile self-hosted-storage up -d
+    profiles: ["self-hosted-storage"]
+    image: pgsty/minio:latest
+    container_name: sola-prod-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+    volumes:
+      - sola_prod_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - sola-prod-net
+
+  minio-init:
+    profiles: ["self-hosted-storage"]
+    image: pgsty/mc:latest
+    container_name: sola-prod-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing local/${S3_BUCKET_PUBLIC_BLURRED:-sola-public-blurred}
+        mc anonymous set download local/${S3_BUCKET_PUBLIC_BLURRED:-sola-public-blurred}
+        mc mb --ignore-existing local/${S3_BUCKET_PRIVATE_MEDIA:-sola-private-media}
+        mc anonymous set none local/${S3_BUCKET_PRIVATE_MEDIA:-sola-private-media}
+        mc mb --ignore-existing local/${S3_BUCKET_KYC_ENCRYPTED:-sola-kyc-encrypted}
+        mc anonymous set none local/${S3_BUCKET_KYC_ENCRYPTED:-sola-kyc-encrypted}
+    restart: "no"
+    networks:
+      - sola-prod-net
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: sola-api:prod
+    container_name: sola-prod-api
+    restart: unless-stopped
+    env_file:
+      - path: ${ENV_FILE:-.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      # Staging trial may opt in via .env.production; real production keeps false.
+      ENABLE_DEV_OTP_RESPONSE: "${ENABLE_DEV_OTP_RESPONSE:-false}"
+      ENABLE_SWAGGER: "false" 
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - sola-prod-net
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.example.com}
+    image: sola-admin:prod
+    container_name: sola-prod-admin
+    restart: unless-stopped
+    env_file:
+      - path: ${ENV_FILE:-.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - sola-prod-net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: sola-prod-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERTS_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro
+      - ${CERTBOT_WEBROOT:-/var/www/certbot}:/var/www/certbot:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - sola-prod-net
+
+volumes:
+  sola_prod_pgdata:
+  sola_prod_redis_data:
+  sola_prod_minio_data:
+
+networks:
+  sola-prod-net:
+    driver: bridge

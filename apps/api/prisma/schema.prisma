@@ -1,0 +1,1498 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// ENUMS (100% aligned with @sola/shared/src/enums.ts)
+// =============================================================================
+
+enum Gender {
+  male
+  female
+}
+
+enum Language {
+  ar
+  en
+}
+
+enum CountryCode {
+  QA
+  SA
+  AE
+  KW
+  JO
+  EG
+}
+
+enum PlanTier {
+  free
+  gold
+  diamond
+}
+
+enum BillingCycle {
+  monthly
+  six_months
+}
+
+enum SkinToneCode {
+  fair
+  wheatish
+  olive
+  tan
+  deep
+}
+
+enum PrayerLevelCode {
+  five_daily
+  most_prayers
+  striving
+  occasionally
+}
+
+enum MarriageTimelineCode {
+  within_6_months
+  six_to_twelve_months
+  within_2_years
+  when_right_match
+}
+
+enum CityCode {
+  doha
+  riyadh
+  jeddah
+  dubai
+  abu_dhabi
+  kuwait_city
+  amman
+  cairo
+  alexandria
+  nasr_city
+  maadi
+  new_cairo
+  heliopolis
+  helwan
+  shorouk
+  rehab
+  shubra
+  dokki
+  agouza
+  sixth_of_october
+  sheikh_zayed
+  haram
+  faisal
+  mohandessin
+  smouha
+  sidi_gaber
+  montaza
+  miami
+  agami
+  borg_el_arab
+  zagazig
+  tenth_of_ramadan
+  bilbeis
+  minya_el_qamh
+  faqous
+  abu_hammad
+  mansoura
+  talkha
+  mit_ghamr
+  sinbillawin
+  banha
+  obour
+  shubra_el_kheima
+  qalyub
+  tanta
+  mahalla_el_kubra
+  kafr_el_zayat
+  zefta
+  shibin_el_kom
+  sadat_city
+  menouf
+  ashmoun
+  damanhour
+  kafr_el_dawwar
+  rashid
+  kafr_el_sheikh_city
+  desouk
+  baltim
+  damietta_city
+  new_damietta
+  ras_el_bar
+  port_said_city
+  port_fouad
+  ismailia_city
+  fayed
+  qantara
+  suez_city
+  ain_sokhna
+  fayoum_city
+  sinnuris
+  ibshaway
+  beni_suef_city
+  new_beni_suef
+  al_wasta
+  minya_city
+  mallawi
+  samalut
+  asyut_city
+  new_asyut
+  dayrout
+  sohag_city
+  akhmim
+  girga
+  qena_city
+  nag_hammadi
+  qus
+  luxor_city
+  esna
+  armant
+  aswan_city
+  kom_ombo
+  edfu
+  hurghada
+  safaga
+  marsa_alam
+  marsa_matrouh
+  el_alamein
+  siwa
+  kharga
+  dakhla
+  farafra
+  arish
+  bir_al_abd
+  sheikh_zuweid
+  sharm_el_sheikh
+  dahab
+  el_tor
+  al_kharj
+  diriyah
+  al_majmaah
+  makkah
+  taif
+  rabigh
+  madinah
+  yanbu
+  al_ula
+  dammam
+  khobar
+  dhahran
+  al_ahsa
+  jubail
+  buraidah
+  unaizah
+  ar_rass
+  abha
+  khamis_mushait
+  bisha
+  tabuk
+  neom
+  umluj
+  hail
+  baqaa
+  arar
+  rafha
+  turaif
+  jazan
+  sabya
+  abu_arish
+  najran
+  sharurah
+  al_baha
+  baljurashi
+  sakaka
+  qurayyat
+  dumat_al_jandal
+  jumeirah
+  dubai_marina
+  mirdif
+  al_ain
+  khalifa_city
+  al_dhafra
+  sharjah
+  khor_fakkan
+  kalba
+  ajman
+  masfout
+  ras_al_khaimah
+  al_jazirah_al_hamra
+  fujairah
+  dibba_al_fujairah
+  umm_al_quwain
+  falaj_al_mualla
+  kaifan
+  shamiya
+  qadsiya
+  hawalli
+  salmiya
+  jabriya
+  mishref
+  farwaniya
+  khaitan
+  ardhiya
+  ahmadi
+  fahaheel
+  mangaf
+  mahboula
+  jahra
+  saad_al_abdullah
+  mubarak_al_kabeer
+  sabah_al_salem
+  qurain
+  west_bay
+  the_pearl
+  al_sadd
+  al_rayyan
+  muaither
+  education_city
+  al_waab
+  lusail
+  al_kheesa
+  leabaib
+  al_wakrah
+  al_wukair
+  mesaieed
+  al_khor
+  al_thakhira
+  umm_salal
+  al_kharaitiyat
+  madinat_ash_shamal
+  al_ruwais
+  al_shahaniya
+  dukhan
+  abdoun
+  khalda
+  sweifieh
+  marj_al_hamam
+  irbid
+  ramtha
+  kufr_yuba
+  zarqa
+  russeifa
+  hashemiyah
+  aqaba
+  wadi_rum
+  salt
+  fuheis
+  ain_al_basha
+  madaba
+  dhiban
+  karak
+  mutah
+  jerash
+  sakib
+  ajloun
+  anjara
+  mafraq
+  ruwaishid
+  tafilah
+  buseira
+  maan
+  petra_wadi_musa
+}
+
+enum IdDocType {
+  national_id
+  passport
+  driver_license
+}
+
+enum IdVerificationStatus {
+  none
+  pending
+  verified
+  rejected
+}
+
+enum MatchRequestStatus {
+  pending
+  accepted
+  declined
+  expired
+}
+
+enum ChatStage {
+  icebreaker
+  chat
+  serious_pending
+  serious_confirmed
+  closed
+}
+
+enum AdminRole {
+  super_admin
+  female_moderator
+  male_moderator
+  kyc_officer
+  finance_manager
+  support_agent
+}
+
+enum ReportReasonCode {
+  inappropriate_language
+  external_contact_solicitation
+  fake_profile
+  harassment
+  other
+}
+
+// Domain-specific operational enums
+enum UserStatus {
+  active
+  suspended
+  banned
+  deleted
+}
+
+enum DevicePlatform {
+  ios
+  android
+  web
+}
+
+enum CooldownIdentifierType {
+  phone
+  device
+}
+
+enum CooldownReason {
+  deleted_account
+  permanent_ban
+}
+
+enum VerificationRequestType {
+  live_selfie
+  government_id
+}
+
+enum VerificationRequestStatus {
+  pending
+  verified
+  rejected
+}
+
+enum PhotoRevealStatus {
+  requested
+  approved
+  revoked
+}
+
+enum DailySuggestionAction {
+  pending
+  liked
+  passed
+}
+
+enum QuestionKind {
+  icebreaker
+  daily
+}
+
+enum MessageSenderType {
+  user
+  system
+}
+
+enum BillingProvider {
+  apple_iap
+  google_play
+  web_sandbox
+  qpay
+  myfatoorah
+  fawry
+  tap
+  paymob
+  manual_transfer
+  grant
+}
+
+enum PaymentChannelType {
+  store_iap
+  online_gateway
+  manual_transfer
+}
+
+enum PaymentProviderCode {
+  google_play
+  apple_iap
+  myfatoorah
+  tap
+  paymob
+  fawry
+  skipcash
+  instapay
+  vodafone_cash
+  bank_transfer
+  cliq
+  stc_pay
+  web_sandbox
+}
+
+enum ManualPaymentStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum SupportTicketCategory {
+  billing_activation
+  technical_issue
+  verification_help
+  safety_privacy
+  other
+}
+
+enum SupportTicketStatus {
+  open
+  in_progress
+  waiting_user
+  resolved
+  closed
+}
+
+enum SupportTicketPriority {
+  low
+  normal
+  high
+  urgent
+}
+
+enum SupportMessageSenderType {
+  user
+  admin
+  system
+}
+
+enum SubscriptionStatus {
+  active
+  cancelled
+  expired
+  grace_period
+}
+
+enum PaymentTransactionStatus {
+  pending
+  succeeded
+  failed
+  refunded
+}
+
+enum ReportStatus {
+  open
+  in_review
+  resolved
+  dismissed
+}
+
+enum ContentFilterMatchType {
+  word
+  regex
+}
+
+enum ContentFilterCategory {
+  profanity
+  solicitation
+  contact_leak
+  external_app
+}
+
+enum ContentFilterSeverity {
+  block
+  flag
+}
+
+enum FlaggedContentSource {
+  bio
+  intro
+  icebreaker
+  chat
+}
+
+enum ProfileBoostSource {
+  tier_quota
+  admin_grant
+}
+
+// =============================================================================
+// 1. IDENTITY, SESSIONS & SECURITY
+// =============================================================================
+
+model User {
+  id                  String               @id @default(uuid()) @db.Uuid
+  phoneEncrypted      String               @map("phone_encrypted")
+  phoneHash           String               @unique @map("phone_hash")
+  countryCode         CountryCode          @map("country_code")
+  gender              Gender?
+  language            Language             @default(ar)
+  status              UserStatus           @default(active)
+  role                String               @default("user")
+  isDemo              Boolean              @default(false) @map("is_demo")
+  onboardingCompleted Boolean              @default(false) @map("onboarding_completed")
+  selfieVerified      Boolean              @default(false) @map("selfie_verified")
+  selfieVerifiedAt    DateTime?            @map("selfie_verified_at")
+  idVerified          Boolean              @default(false) @map("id_verified")
+  idStatus            IdVerificationStatus @default(none) @map("id_status")
+  seriousnessScore    Int                  @default(50) @map("seriousness_score")
+  referralCode        String               @unique @map("referral_code")
+  referredByUserId    String?              @map("referred_by_user_id") @db.Uuid
+  inviteCount         Int                  @default(0) @map("invite_count")
+  lastActiveAt        DateTime?            @map("last_active_at")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  deletedAt           DateTime?            @map("deleted_at")
+
+  referredBy                User?                     @relation("UserReferrals", fields: [referredByUserId], references: [id], onDelete: SetNull)
+  referredUsers             User[]                    @relation("UserReferrals")
+  refreshTokens             RefreshToken[]
+  devices                   UserDevice[]
+  profile                   Profile?
+  quizAnswers               CompatibilityQuizAnswer[]
+  verificationRequests      VerificationRequest[]
+  photos                    UserPhoto[]
+  privacySettings           PrivacySettings?
+  blockedCities             BlockedCity[]
+  blockedUsersInitiated     BlockedUser[]             @relation("BlockerUsers")
+  blockedUsersReceived      BlockedUser[]             @relation("BlockedUsers")
+  photoPermissionsOwned     PhotoRevealPermission[]   @relation("PhotoOwner")
+  photoPermissionsViewed    PhotoRevealPermission[]   @relation("PhotoViewer")
+  dailySuggestionsForUser   DailySuggestion[]         @relation("SuggestionRecipient")
+  dailySuggestionsAsTarget  DailySuggestion[]         @relation("SuggestionTarget")
+  sentMatchRequests         MatchRequest[]            @relation("MatchRequestSender")
+  receivedMatchRequests     MatchRequest[]            @relation("MatchRequestReceiver")
+  dailyQuotaUsages          DailyQuotaUsage[]
+  conversationsAsMale       Conversation[]            @relation("ConversationMale")
+  conversationsAsFemale     Conversation[]            @relation("ConversationFemale")
+  sentMessages              Message[]
+  messageReactions          MessageReaction[]
+  behaviorRatingsGiven      BehaviorRating[]          @relation("RatingRater")
+  behaviorRatingsReceived   BehaviorRating[]          @relation("RatingRated")
+  subscriptions             Subscription[]
+  paymentTransactions       PaymentTransaction[]
+  manualPaymentRequests     ManualPaymentRequest[]
+  supportTickets            SupportTicket[]
+  supportMessagesSent       SupportMessage[]
+  reportsFiled              Report[]                  @relation("ReportReporter")
+  reportsReceived           Report[]                  @relation("ReportTarget")
+  flaggedContentLogs        FlaggedContentLog[]
+  profileBoostLogs          ProfileBoostLog[]
+  staffAccount              AdminUser?                @relation("UserStaffLink")
+  campaignInteractions      InAppCampaignInteraction[]
+
+  @@index([countryCode, gender, status])
+  @@index([status, deletedAt])
+  @@index([status, gender, seriousnessScore, lastActiveAt])
+  @@index([referredByUserId])
+  @@index([lastActiveAt])
+  @@index([isDemo])
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  familyId          String    @map("family_id") @db.Uuid
+  deviceHash        String    @map("device_hash")
+  userAgent         String?   @map("user_agent")
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  replacedByTokenId String?   @map("replaced_by_token_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model UserDevice {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  deviceHash String         @map("device_hash")
+  platform   DevicePlatform
+  pushToken  String?        @map("push_token")
+  appVersion String?        @map("app_version")
+  lastSeenAt DateTime       @default(now()) @map("last_seen_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceHash])
+  @@index([deviceHash])
+  @@map("user_devices")
+}
+
+model CooldownRegistry {
+  id             String                 @id @default(uuid()) @db.Uuid
+  identifierType CooldownIdentifierType @map("identifier_type")
+  identifierHash String                 @unique @map("identifier_hash")
+  reason         CooldownReason
+  expiresAt      DateTime?              @map("expires_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  @@index([identifierType, expiresAt])
+  @@map("cooldown_registry")
+}
+
+// =============================================================================
+// 2. PROFILE, ATTRIBUTES & COMPATIBILITY QUIZ
+// =============================================================================
+
+model Profile {
+  userId            String                @id @map("user_id") @db.Uuid
+  firstName         String?               @map("first_name")
+  age               Int?
+  countryCode       CountryCode?          @map("country_code")
+  governorateCode   String?               @map("governorate_code")
+  cityCode          CityCode?             @map("city_code")
+  neighborhood      String?
+  heightCm          Int?                  @map("height_cm")
+  weightKg          Int?                  @map("weight_kg")
+  skinTone          SkinToneCode?         @map("skin_tone")
+  prayerLevel       PrayerLevelCode?      @map("prayer_level")
+  religiousPractice String?               @map("religious_practice")
+  education         String?
+  occupation        String?
+  maritalStatus     String?               @map("marital_status")
+  childrenStatus    String?               @map("children_status")
+  marriageTimeline  MarriageTimelineCode? @map("marriage_timeline")
+  bio               String?
+  values            Json                  @default("[]")
+  interests         String[]              @default([])
+  promptsJson       Json?                 @map("prompts_json")
+  boostedUntil      DateTime?             @map("boosted_until")
+  voiceBioKey       String?               @map("voice_bio_key")
+  voiceBioSeconds   Int?                  @map("voice_bio_seconds")
+  completionPct     Int                   @default(0) @map("completion_pct")
+  quizCompleted     Boolean               @default(false) @map("quiz_completed")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([cityCode, age])
+  @@index([countryCode, governorateCode, cityCode])
+  @@index([prayerLevel])
+  @@index([marriageTimeline])
+  @@index([boostedUntil])
+  @@map("profiles")
+}
+
+model CompatibilityQuizQuestion {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique
+  questionAr  String  @map("question_ar")
+  questionEn  String  @map("question_en")
+  optionsJson Json    @map("options_json")
+  weight      Int     @default(1)
+  sortOrder   Int     @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
+
+  answers CompatibilityQuizAnswer[]
+
+  @@index([isActive, sortOrder])
+  @@map("compatibility_quiz_questions")
+}
+
+model CompatibilityQuizAnswer {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  questionId        String   @map("question_id") @db.Uuid
+  selectedOptionKey String   @map("selected_option_key")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question CompatibilityQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@map("compatibility_quiz_answers")
+}
+
+// =============================================================================
+// 3. KYC & LIVE VERIFICATION
+// =============================================================================
+
+model VerificationRequest {
+  id                String                    @id @default(uuid()) @db.Uuid
+  userId            String                    @map("user_id") @db.Uuid
+  type              VerificationRequestType
+  docType           IdDocType?                @map("doc_type")
+  fullNameEncrypted String?                   @map("full_name_encrypted")
+  docLast4          String?                   @map("doc_last4")
+  frontObjectKey    String?                   @map("front_object_key")
+  backObjectKey     String?                   @map("back_object_key")
+  selfieObjectKey   String?                   @map("selfie_object_key")
+  status            VerificationRequestStatus @default(pending)
+  rejectReason      String?                   @map("reject_reason")
+  reviewedByAdminId String?                   @map("reviewed_by_admin_id") @db.Uuid
+  reviewedAt        DateTime?                 @map("reviewed_at")
+  purgeScheduledAt  DateTime?                 @map("purge_scheduled_at")
+  purgedAt          DateTime?                 @map("purged_at")
+  createdAt         DateTime                  @default(now()) @map("created_at")
+
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedByAdmin AdminUser? @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([userId, type, status])
+  @@index([type, status, createdAt])
+  @@index([status, createdAt])
+  @@index([purgeScheduledAt, purgedAt])
+  @@map("verification_requests")
+}
+
+// =============================================================================
+// 4. MEDIA, PRIVACY & PHOTO PERMISSIONS
+// =============================================================================
+
+model UserPhoto {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  originalObjectKey String   @map("original_object_key")
+  blurredObjectKey  String   @map("blurred_object_key")
+  isPrimary         Boolean  @default(false) @map("is_primary")
+  sortOrder         Int      @default(0) @map("sort_order")
+  exifStripped      Boolean  @default(true) @map("exif_stripped")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isPrimary, sortOrder])
+  @@map("user_photos")
+}
+
+model PrivacySettings {
+  userId             String    @id @map("user_id") @db.Uuid
+  blurMyPhotos       Boolean   @default(true) @map("blur_my_photos")
+  incognitoMode      Boolean   @default(false) @map("incognito_mode")
+  waliMode           Boolean   @default(false) @map("wali_mode")
+  waliNameEncrypted  String?   @map("wali_name_encrypted")
+  waliPhoneEncrypted String?   @map("wali_phone_encrypted")
+  travelCityCode     CityCode? @map("travel_city_code")
+  dailyRequestCap    Int       @default(10) @map("daily_request_cap")
+  pauseMatchmaking   Boolean   @default(false) @map("pause_matchmaking")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("privacy_settings")
+}
+
+model BlockedCity {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  cityCode CityCode @map("city_code")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cityCode])
+  @@map("blocked_cities")
+}
+
+model BlockedUser {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  blocker User @relation("BlockerUsers", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedUsers", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocked_users")
+}
+
+model PhotoRevealPermission {
+  id           String            @id @default(uuid()) @db.Uuid
+  ownerUserId  String            @map("owner_user_id") @db.Uuid
+  viewerUserId String            @map("viewer_user_id") @db.Uuid
+  status       PhotoRevealStatus @default(requested)
+  requestedAt  DateTime          @default(now()) @map("requested_at")
+  respondedAt  DateTime?         @map("responded_at")
+  revokedAt    DateTime?         @map("revoked_at")
+
+  owner  User @relation("PhotoOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  viewer User @relation("PhotoViewer", fields: [viewerUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, viewerUserId])
+  @@index([viewerUserId, status])
+  @@map("photo_reveal_permissions")
+}
+
+// =============================================================================
+// 5. DISCOVERY, MATCH REQUESTS & DAILY QUOTAS
+// =============================================================================
+
+model DailySuggestion {
+  id                 String                @id @default(uuid()) @db.Uuid
+  userId             String                @map("user_id") @db.Uuid
+  suggestedUserId    String                @map("suggested_user_id") @db.Uuid
+  suggestionDate     DateTime              @map("suggestion_date") @db.Date
+  compatibilityScore Int                   @map("compatibility_score")
+  action             DailySuggestionAction @default(pending)
+  isWeeklyVip        Boolean               @default(false) @map("is_weekly_vip")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  actedAt            DateTime?             @map("acted_at")
+
+  user          User @relation("SuggestionRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  suggestedUser User @relation("SuggestionTarget", fields: [suggestedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, suggestedUserId, suggestionDate])
+  @@index([userId, suggestionDate, action])
+  @@map("daily_suggestions")
+}
+
+model MatchRequest {
+  id                 String             @id @default(uuid()) @db.Uuid
+  senderId           String             @map("sender_id") @db.Uuid
+  receiverId         String             @map("receiver_id") @db.Uuid
+  introSentence      String             @map("intro_sentence")
+  isSuperLike        Boolean            @default(false) @map("is_super_like")
+  isPriority         Boolean            @default(false) @map("is_priority")
+  superLikeNote      String?            @map("super_like_note")
+  status             MatchRequestStatus @default(pending)
+  selectedQuestionId String?            @map("selected_question_id") @db.Uuid
+  expiresAt          DateTime           @map("expires_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  respondedAt        DateTime?          @map("responded_at")
+
+  sender           User          @relation("MatchRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver         User          @relation("MatchRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  selectedQuestion QuestionBank? @relation(fields: [selectedQuestionId], references: [id], onDelete: SetNull)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status, isSuperLike, isPriority, createdAt])
+  @@index([senderId, isSuperLike, createdAt])
+  @@index([expiresAt, status])
+  @@map("match_requests")
+}
+
+model DailyQuotaUsage {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  quotaDate        DateTime @map("quota_date") @db.Date
+  likesUsed        Int      @default(0) @map("likes_used")
+  superLikesUsed   Int      @default(0) @map("super_likes_used")
+  requestsReceived Int      @default(0) @map("requests_received")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, quotaDate])
+  @@map("daily_quota_usages")
+}
+
+model ProfileBoostLog {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  startedAt DateTime           @default(now()) @map("started_at")
+  expiresAt DateTime           @map("expires_at")
+  source    ProfileBoostSource @default(tier_quota)
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@map("profile_boost_logs")
+}
+
+// =============================================================================
+// 6. STARTER VAULT (ICEBREAKER), CONVERSATIONS, MESSAGES & RATINGS
+// =============================================================================
+
+model QuestionBank {
+  id         String       @id @default(uuid()) @db.Uuid
+  code       String       @unique
+  kind       QuestionKind
+  categoryAr String       @map("category_ar")
+  categoryEn String       @map("category_en")
+  textAr     String       @map("text_ar")
+  textEn     String       @map("text_en")
+  sortOrder  Int          @map("sort_order")
+  isActive   Boolean      @default(true) @map("is_active")
+
+  matchRequests MatchRequest[]
+  conversations Conversation[]
+
+  @@index([kind, isActive, sortOrder])
+  @@map("question_bank")
+}
+
+model Conversation {
+  id                            String    @id @default(uuid()) @db.Uuid
+  maleUserId                    String    @map("male_user_id") @db.Uuid
+  femaleUserId                  String    @map("female_user_id") @db.Uuid
+  stage                         ChatStage @default(icebreaker)
+  icebreakerQuestionId          String    @map("icebreaker_question_id") @db.Uuid
+  maleIcebreakerAnswer          String?   @map("male_icebreaker_answer")
+  femaleIcebreakerAnswer        String?   @map("female_icebreaker_answer")
+  icebreakerRevealedAt          DateTime? @map("icebreaker_revealed_at")
+  dailyQuestionIndex            Int       @default(0) @map("daily_question_index")
+  dailyQuestionAnsweredByMale   Boolean   @default(false) @map("daily_question_answered_by_male")
+  dailyQuestionAnsweredByFemale Boolean   @default(false) @map("daily_question_answered_by_female")
+  maleSeriousConfirmed          Boolean   @default(false) @map("male_serious_confirmed")
+  femaleSeriousConfirmed        Boolean   @default(false) @map("female_serious_confirmed")
+  seriousConfirmedAt            DateTime? @map("serious_confirmed_at")
+  familyStepUnlockedAt          DateTime? @map("family_step_unlocked_at")
+  waliContactSharedAt           DateTime? @map("wali_contact_shared_at")
+  lastMessageAt                 DateTime? @map("last_message_at")
+  createdAt                     DateTime  @default(now()) @map("created_at")
+  updatedAt                     DateTime  @updatedAt @map("updated_at")
+
+  maleUser           User             @relation("ConversationMale", fields: [maleUserId], references: [id], onDelete: Cascade)
+  femaleUser         User             @relation("ConversationFemale", fields: [femaleUserId], references: [id], onDelete: Cascade)
+  icebreakerQuestion QuestionBank     @relation(fields: [icebreakerQuestionId], references: [id], onDelete: Restrict)
+  messages           Message[]
+  behaviorRatings    BehaviorRating[]
+  reports            Report[]
+
+  @@unique([maleUserId, femaleUserId])
+  @@index([maleUserId, stage, lastMessageAt])
+  @@index([femaleUserId, stage, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id               String            @id @default(uuid()) @db.Uuid
+  conversationId   String            @map("conversation_id") @db.Uuid
+  senderId         String?           @map("sender_id") @db.Uuid
+  senderType       MessageSenderType @map("sender_type")
+  content          String?
+  isDailyAnswer    Boolean           @default(false) @map("is_daily_answer")
+  mediaOriginalKey String?           @map("media_original_key")
+  mediaBlurredKey  String?           @map("media_blurred_key")
+  mediaRevealed    Boolean           @default(false) @map("media_revealed")
+  readAt           DateTime?         @map("read_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  conversation Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?             @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  reactions    MessageReaction[]
+
+  @@index([conversationId, createdAt])
+  @@index([conversationId, senderId, readAt])
+  @@map("messages")
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  emoji     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([messageId])
+  @@map("message_reactions")
+}
+
+model BehaviorRating {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  raterUserId    String   @map("rater_user_id") @db.Uuid
+  ratedUserId    String   @map("rated_user_id") @db.Uuid
+  stars          Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  rater        User         @relation("RatingRater", fields: [raterUserId], references: [id], onDelete: Cascade)
+  rated        User         @relation("RatingRated", fields: [ratedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, raterUserId])
+  @@index([ratedUserId])
+  @@map("behavior_ratings")
+}
+
+// =============================================================================
+// 7. PRICING, PROMO CODES, SUBSCRIPTIONS & PAYMENTS
+// =============================================================================
+
+model CountryPricing {
+  countryCode                 CountryCode @id @map("country_code")
+  currencyCode                String      @map("currency_code")
+  currencySymbolAr            String      @map("currency_symbol_ar")
+  currencySymbolEn            String      @map("currency_symbol_en")
+  goldMonthlyPrice            Decimal     @map("gold_monthly_price") @db.Decimal(10, 2)
+  goldSixMonthsPrice          Decimal     @map("gold_six_months_price") @db.Decimal(10, 2)
+  diamondMonthlyPrice         Decimal     @map("diamond_monthly_price") @db.Decimal(10, 2)
+  appleGoldMonthlyProductId   String?     @map("apple_gold_monthly_product_id")
+  appleGoldSixMonthsProductId String?     @map("apple_gold_six_months_product_id")
+  appleDiamondMonthlyProductId String?    @map("apple_diamond_monthly_product_id")
+  googleGoldMonthlyProductId  String?     @map("google_gold_monthly_product_id")
+  googleGoldSixMonthsProductId String?    @map("google_gold_six_months_product_id")
+  googleDiamondMonthlyProductId String?   @map("google_diamond_monthly_product_id")
+  enabledWebGateways          Json        @default("[]") @map("enabled_web_gateways")
+  isActive                    Boolean     @default(true) @map("is_active")
+
+  @@map("country_pricing")
+}
+
+model PromoCode {
+  id              String    @id @default(uuid()) @db.Uuid
+  code            String    @unique
+  discountPercent Int       @map("discount_percent")
+  maxUses         Int?      @map("max_uses")
+  currentUses     Int       @default(0) @map("current_uses")
+  expiresAt       DateTime? @map("expires_at")
+  isActive        Boolean   @default(true) @map("is_active")
+
+  @@map("promo_codes")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid()) @db.Uuid
+  userId                 String             @map("user_id") @db.Uuid
+  tier                   PlanTier
+  billingCycle           BillingCycle       @map("billing_cycle")
+  provider               BillingProvider
+  externalSubscriptionId String?            @map("external_subscription_id")
+  status                 SubscriptionStatus @default(active)
+  startsAt               DateTime           @map("starts_at")
+  endsAt                 DateTime           @map("ends_at")
+  cancelledAt            DateTime?          @map("cancelled_at")
+  grantedByAdminId       String?            @map("granted_by_admin_id") @db.Uuid
+  grantReason            String?            @map("grant_reason")
+  createdAt              DateTime           @default(now()) @map("created_at")
+
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grantedByAdmin        AdminUser?             @relation("SubscriptionGrants", fields: [grantedByAdminId], references: [id], onDelete: SetNull)
+  transactions          PaymentTransaction[]
+  manualPaymentRequests ManualPaymentRequest[]
+
+  @@index([userId, status, endsAt])
+  @@index([externalSubscriptionId])
+  @@map("subscriptions")
+}
+
+model PaymentTransaction {
+  id             String                   @id @default(uuid()) @db.Uuid
+  userId         String                   @map("user_id") @db.Uuid
+  subscriptionId String?                  @map("subscription_id") @db.Uuid
+  provider       BillingProvider
+  countryCode    CountryCode              @map("country_code")
+  currencyCode   String                   @map("currency_code")
+  amount         Decimal                  @db.Decimal(10, 2)
+  discountAmount Decimal                  @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  promoCode      String?                  @map("promo_code")
+  status         PaymentTransactionStatus @default(pending)
+  externalRef    String                   @unique @map("external_ref")
+  rawPayloadJson Json?                    @map("raw_payload_json")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription          Subscription?          @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  manualPaymentRequests ManualPaymentRequest[]
+
+  @@index([userId, createdAt])
+  @@map("payment_transactions")
+}
+
+model PaymentChannel {
+  id                String              @id @default(uuid()) @db.Uuid
+  countryCode       CountryCode         @map("country_code")
+  code              String              @unique
+  nameAr            String              @map("name_ar")
+  nameEn            String              @map("name_en")
+  subtitleAr        String?             @map("subtitle_ar")
+  subtitleEn        String?             @map("subtitle_en")
+  type              PaymentChannelType
+  provider          PaymentProviderCode
+  accountTitle      String?             @map("account_title")
+  accountIdentifier String?             @map("account_identifier")
+  instructionsAr    String?             @map("instructions_ar")
+  instructionsEn    String?             @map("instructions_en")
+  requiresReceipt   Boolean             @default(true) @map("requires_receipt")
+  requiresReference Boolean             @default(true) @map("requires_reference")
+  showOnWeb         Boolean             @default(true) @map("show_on_web")
+  showOnAndroid     Boolean             @default(false) @map("show_on_android")
+  showOnIos         Boolean             @default(false) @map("show_on_ios")
+  sortOrder         Int                 @default(0) @map("sort_order")
+  isActive          Boolean             @default(true) @map("is_active")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  manualPaymentRequests ManualPaymentRequest[]
+
+  @@index([countryCode, isActive, sortOrder])
+  @@map("payment_channels")
+}
+
+model ManualPaymentRequest {
+  id                String              @id @default(uuid()) @db.Uuid
+  userId            String              @map("user_id") @db.Uuid
+  channelId         String              @map("channel_id") @db.Uuid
+  countryCode       CountryCode         @map("country_code")
+  tier              PlanTier
+  billingCycle      BillingCycle        @map("billing_cycle")
+  amount            Decimal             @db.Decimal(10, 2)
+  currencyCode      String              @map("currency_code")
+  promoCode         String?             @map("promo_code")
+  discountAmount    Decimal             @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  referenceNumber   String              @map("reference_number")
+  referenceHash     String              @unique @map("reference_hash")
+  receiptObjectKey  String?             @map("receipt_object_key")
+  senderNote        String?             @map("sender_note")
+  status            ManualPaymentStatus @default(pending)
+  reviewedByAdminId String?             @map("reviewed_by_admin_id") @db.Uuid
+  reviewNote        String?             @map("review_note")
+  reviewedAt        DateTime?           @map("reviewed_at")
+  subscriptionId    String?             @map("subscription_id") @db.Uuid
+  transactionId     String?             @map("transaction_id") @db.Uuid
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel         PaymentChannel      @relation(fields: [channelId], references: [id], onDelete: Restrict)
+  reviewedByAdmin AdminUser?          @relation("ManualTransferReviews", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  subscription    Subscription?       @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  transaction     PaymentTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  supportTickets  SupportTicket[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("manual_payment_requests")
+}
+
+// =============================================================================
+// 7B. CUSTOMER SUPPORT TICKETING
+// =============================================================================
+
+model SupportTicket {
+  id                     String                @id @default(uuid()) @db.Uuid
+  ticketNumber           String                @unique @map("ticket_number")
+  userId                 String                @map("user_id") @db.Uuid
+  category               SupportTicketCategory
+  priority               SupportTicketPriority @default(normal)
+  status                 SupportTicketStatus   @default(open)
+  subject                String
+  assignedAdminId        String?               @map("assigned_admin_id") @db.Uuid
+  manualPaymentRequestId String?               @map("manual_payment_request_id") @db.Uuid
+  unreadByAdmin          Int                   @default(0) @map("unread_by_admin")
+  unreadByUser           Int                   @default(0) @map("unread_by_user")
+  lastMessageAt          DateTime              @default(now()) @map("last_message_at")
+  closedAt               DateTime?             @map("closed_at")
+  createdAt              DateTime              @default(now()) @map("created_at")
+  updatedAt              DateTime              @updatedAt @map("updated_at")
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAdmin        AdminUser?            @relation("SupportAssignedTickets", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  manualPaymentRequest ManualPaymentRequest? @relation(fields: [manualPaymentRequestId], references: [id], onDelete: SetNull)
+  messages             SupportMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([userId, lastMessageAt])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  ticketId            String                   @map("ticket_id") @db.Uuid
+  senderType          SupportMessageSenderType @map("sender_type")
+  senderUserId        String?                  @map("sender_user_id") @db.Uuid
+  senderAdminId       String?                  @map("sender_admin_id") @db.Uuid
+  content             String
+  attachmentObjectKey String?                  @map("attachment_object_key")
+  createdAt           DateTime                 @default(now()) @map("created_at")
+
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderUser  User?         @relation(fields: [senderUserId], references: [id], onDelete: SetNull)
+  senderAdmin AdminUser?    @relation("SupportAdminMessages", fields: [senderAdminId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
+}
+
+// =============================================================================
+// 8. MODERATION, REPORTS & CONTENT FILTER
+// =============================================================================
+
+model Report {
+  id              String           @id @default(uuid()) @db.Uuid
+  reporterId      String           @map("reporter_id") @db.Uuid
+  reportedUserId  String           @map("reported_user_id") @db.Uuid
+  reporterGender  Gender           @map("reporter_gender")
+  conversationId  String?          @map("conversation_id") @db.Uuid
+  reasonCode      ReportReasonCode @map("reason_code")
+  details         String?
+  status          ReportStatus     @default(open)
+  assignedAdminId String?          @map("assigned_admin_id") @db.Uuid
+  resolutionNote  String?          @map("resolution_note")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  resolvedAt      DateTime?        @map("resolved_at")
+
+  reporter      User          @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser  User          @relation("ReportTarget", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  conversation  Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  assignedAdmin AdminUser?    @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([reporterGender, status, createdAt])
+  @@index([reportedUserId])
+  @@map("reports")
+}
+
+model ContentFilterRule {
+  id        String                 @id @default(uuid()) @db.Uuid
+  pattern   String                 @unique
+  matchType ContentFilterMatchType @map("match_type")
+  category  ContentFilterCategory
+  severity  ContentFilterSeverity  @default(block)
+  isActive  Boolean                @default(true) @map("is_active")
+
+  @@index([isActive, category])
+  @@map("content_filter_rules")
+}
+
+model FlaggedContentLog {
+  id           String               @id @default(uuid()) @db.Uuid
+  userId       String               @map("user_id") @db.Uuid
+  source       FlaggedContentSource
+  originalText String               @map("original_text")
+  matchedRule  String               @map("matched_rule")
+  createdAt    DateTime             @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("flagged_content_logs")
+}
+
+// =============================================================================
+// 9. ADMIN USERS, AUDIT LOGS & REMOTE CONFIG
+// =============================================================================
+
+model AdminUser {
+  id                 String    @id @default(uuid()) @db.Uuid
+  email              String    @unique
+  passwordHash       String    @map("password_hash")
+  fullName           String    @map("full_name")
+  role               AdminRole
+  gender             Gender
+  isActive           Boolean   @default(true) @map("is_active")
+  directPermissions  String[]  @default([]) @map("direct_permissions")
+  revokedPermissions String[]  @default([]) @map("revoked_permissions")
+  linkedUserId       String?   @unique @map("linked_user_id") @db.Uuid
+  avatarObjectKey    String?   @map("avatar_object_key")
+  tokenVersion       Int       @default(1) @map("token_version")
+  passwordChangedAt  DateTime? @map("password_changed_at")
+  kycDigestEnabled   Boolean   @default(true) @map("kyc_digest_enabled")
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  linkedUser               User?                     @relation("UserStaffLink", fields: [linkedUserId], references: [id], onDelete: SetNull)
+  refreshTokens            AdminRefreshToken[]
+  passwordResetTokens      AdminPasswordResetToken[]
+  notificationReads        AdminNotificationRead[]
+  auditLogs                AdminAuditLog[]
+  verificationReviews      VerificationRequest[]
+  assignedReports          Report[]
+  configUpdates            AppRemoteConfig[]
+  integrationConfigUpdates IntegrationConfig[]
+  subscriptionGrants       Subscription[]            @relation("SubscriptionGrants")
+  manualTransferReviews    ManualPaymentRequest[]    @relation("ManualTransferReviews")
+  assignedSupportTickets   SupportTicket[]           @relation("SupportAssignedTickets")
+  supportMessagesSent      SupportMessage[]          @relation("SupportAdminMessages")
+  createdCampaigns         InAppCampaign[]           @relation("AdminCreatedCampaigns")
+
+  @@index([role, gender, isActive])
+  @@map("admin_users")
+}
+
+model AdminPasswordResetToken {
+  id              String    @id @default(uuid()) @db.Uuid
+  adminUserId     String    @map("admin_user_id") @db.Uuid
+  codeHash        String    @map("code_hash")
+  expiresAt       DateTime  @map("expires_at")
+  attempts        Int       @default(0)
+  usedAt          DateTime? @map("used_at")
+  requestedIpHash String?   @map("requested_ip_hash")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId, createdAt])
+  @@map("admin_password_reset_tokens")
+}
+
+model AdminNotificationRead {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String   @map("admin_user_id") @db.Uuid
+  groupKey    String   @map("group_key")
+  lastReadAt  DateTime @map("last_read_at")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@unique([adminUserId, groupKey])
+  @@map("admin_notification_reads")
+}
+
+model IntegrationConfig {
+  id               String    @id @default(uuid()) @db.Uuid
+  provider         String    @unique
+  mode             String    @default("sandbox")
+  enabled          Boolean   @default(false)
+  encryptedSecrets String?   @map("encrypted_secrets")
+  secretHint       String?   @map("secret_hint")
+  publicConfigJson Json      @default("{}") @map("public_config_json")
+  sentSuccessCount Int       @default(0) @map("sent_success_count")
+  sentFailureCount Int       @default(0) @map("sent_failure_count")
+  lastTestedAt     DateTime? @map("last_tested_at")
+  lastErrorMessage String?   @map("last_error_message")
+  updatedByAdminId String?   @map("updated_by_admin_id") @db.Uuid
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  updatedByAdmin AdminUser? @relation(fields: [updatedByAdminId], references: [id], onDelete: SetNull)
+
+  @@map("integration_configs")
+}
+
+model AdminRefreshToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  expiresAt   DateTime  @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@map("admin_refresh_tokens")
+}
+
+model AdminAuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  adminUserId  String?  @map("admin_user_id") @db.Uuid
+  action       String
+  targetType   String   @map("target_type")
+  targetId     String?  @map("target_id")
+  metadataJson Json?    @map("metadata_json")
+  ipAddress    String?  @map("ip_address")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  adminUser AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId, createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_audit_logs")
+}
+
+model AppRemoteConfig {
+  key              String     @id
+  valueJson        Json       @map("value_json")
+  description      String?
+  updatedByAdminId String?    @map("updated_by_admin_id") @db.Uuid
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  updatedByAdmin AdminUser? @relation(fields: [updatedByAdminId], references: [id], onDelete: SetNull)
+
+  @@map("app_remote_config")
+}
+
+// =============================================================================
+// 10. IN-APP CAMPAIGNS, OCCASIONS & OFFERS (PHASE 12A)
+// =============================================================================
+
+enum CampaignType {
+  announcement
+  occasion
+  offer
+}
+
+enum CampaignThemeCode {
+  brand_coral
+  gold_offer
+  eid_festive
+  ramadan_nights
+  national_day
+  royal_emerald
+}
+
+enum CampaignStatus {
+  draft
+  active
+  paused
+  archived
+}
+
+enum CampaignFrequency {
+  once_per_user
+  once_per_day
+  every_session
+}
+
+enum CampaignCtaAction {
+  none
+  open_plans
+  open_explore
+  open_verify
+  open_profile_edit
+  external_url
+}
+
+enum CampaignInteractionAction {
+  viewed
+  clicked
+  dismissed
+}
+
+model InAppCampaign {
+  id               String            @id @default(uuid()) @db.Uuid
+  type             CampaignType
+  themeCode        CampaignThemeCode @map("theme_code")
+  status           CampaignStatus    @default(draft)
+  titleAr          String            @map("title_ar")
+  titleEn          String            @map("title_en")
+  bodyAr           String            @map("body_ar")
+  bodyEn           String            @map("body_en")
+  badgeAr          String?           @map("badge_ar")
+  badgeEn          String?           @map("badge_en")
+  imageObjectKey   String?           @map("image_object_key")
+  ctaLabelAr       String?           @map("cta_label_ar")
+  ctaLabelEn       String?           @map("cta_label_en")
+  ctaAction        CampaignCtaAction @default(none) @map("cta_action")
+  ctaExternalUrl   String?           @map("cta_external_url")
+  dismissLabelAr   String?           @map("dismiss_label_ar")
+  dismissLabelEn   String?           @map("dismiss_label_en")
+  priority         Int               @default(10)
+  frequency        CampaignFrequency @default(once_per_user)
+  startsAt         DateTime          @map("starts_at")
+  endsAt           DateTime          @map("ends_at")
+  targetCountries  String[]          @default([]) @map("target_countries")
+  targetGenders    String[]          @default([]) @map("target_genders")
+  targetTiers      String[]          @default([]) @map("target_tiers")
+  createdByAdminId String?           @map("created_by_admin_id") @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  createdByAdmin AdminUser?                 @relation("AdminCreatedCampaigns", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+  interactions   InAppCampaignInteraction[]
+
+  @@index([status, startsAt, endsAt])
+  @@index([priority])
+  @@map("in_app_campaigns")
+}
+
+model InAppCampaignInteraction {
+  id         String                    @id @default(uuid()) @db.Uuid
+  campaignId String                    @map("campaign_id") @db.Uuid
+  userId     String                    @map("user_id") @db.Uuid
+  action     CampaignInteractionAction
+  createdAt  DateTime                  @default(now()) @map("created_at")
+
+  campaign InAppCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, userId, action, createdAt])
+  @@index([campaignId, action])
+  @@map("in_app_campaign_interactions")
+}

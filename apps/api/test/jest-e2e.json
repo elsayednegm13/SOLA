@@ -1,0 +1,14 @@
+{
+  "moduleFileExtensions": ["js", "mjs", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j|mj)s$": "<rootDir>/test/ts-jest-nestjs12.cjs"
+  },
+  "transformIgnorePatterns": [
+    "node_modules[\\\\/](?!(@nestjs|ioredis|bcryptjs|helmet|uuid)[\\\\/])",
+    "packages[\\\\/]shared[\\\\/]dist[\\\\/]"
+  ],
+  "testTimeout": 30000
+}

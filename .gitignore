@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (never commit real secrets; keep examples only)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Expo & React Native
+.expo/
+web-build/
+expo-env.d.ts
+/apps/mobile/ios/
+/apps/mobile/android/
+.metro-health-check*
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# Prisma generated artifacts & logs
+coverage/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.log*
+
+# Local Infra persistent data & dev PIDs
+pgdata/
+minio_data/
+redis_data/
+.local-pids/
+
+# EAS / Firebase credentials (never commit)
+credentials.json
+google-services.json
+GoogleService-Info.plist
+
+# Native signing & certificates
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# Reference PDFs kept outside Git / build bundles
+docs/reference/*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
